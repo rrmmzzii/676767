@@ -1,166 +1,1124 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home</title>
-    <style>
-        :root {
-            --bg-color: #ffffff;
-            --text-color: #1a1a1a;
-            --btn-bg: #2563eb;
-            --btn-text: #ffffff;
-            --card-bg: #f3f4f6;
-            --nav-bg: #e5e7eb;
-            --link-color: #1d4ed8;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home Dashboard — 67 CSR Portal</title>
+<style>
 
-        body.dark-mode {
-            --bg-color: #121212;
-            --text-color: #f3f4f6;
-            --btn-bg: #3b82f6;
-            --btn-text: #ffffff;
-            --card-bg: #1e1e1e;
-            --nav-bg: #262626;
-            --link-color: #60a5fa;
-        }
+  :root {
+    --bg-main: #0f172a;
+    --bg-surface: #1e293b;
+    --bg-surface-hover: #334155;
+    --bg-input: #0f172a;
+    --border-color: #334155;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --accent-soft: rgba(59, 130, 246, 0.15);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.16);
+    --danger-border: rgba(239, 68, 68, 0.4);
+    --warning: #f59e0b;
+    --warning-soft: rgba(245, 158, 11, 0.16);
+    --purple: #a855f7;
+    --purple-soft: rgba(168, 85, 247, 0.16);
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.16);
+  }
 
-        body {
-            margin: 0;
-            font-family: system-ui, -apple-system, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            transition: background-color 0.25s ease, color 0.25s ease;
-        }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
 
-        nav {
-            background-color: var(--nav-bg);
-            padding: 1rem 1.5rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
 
-        .nav-links {
-            display: flex;
-            gap: 1.25rem;
-            flex-wrap: wrap;
-        }
+  /* Top Navigation Header */
+  .navbar {
+    background-color: var(--bg-surface);
+    height: 64px;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
 
-        .nav-links a {
-            color: var(--text-color);
-            text-decoration: none;
-            font-weight: 600;
-        }
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+  }
 
-        .nav-links a.active, .nav-links a:hover {
-            color: var(--link-color);
-            text-decoration: underline;
-        }
+  /* 67 Logo Button */
+  .logo-btn {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 21px;
+    letter-spacing: -0.5px;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 2px solid #60a5fa;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    user-select: none;
+  }
 
-        main {
-            flex: 1;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 2rem;
-        }
+  .logo-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.55);
+  }
 
-        .container {
-            background-color: var(--card-bg);
-            padding: 2rem 2.5rem;
-            border-radius: 12px;
-            text-align: center;
-            max-width: 480px;
-            width: 100%;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-        }
+  /* Dropdown Navigation Menu when 67 Logo is clicked */
+  .nav-dropdown {
+    position: absolute;
+    top: 56px;
+    left: 0;
+    width: 240px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 200;
+  }
 
-        .actions {
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-            margin-top: 1.25rem;
-        }
+  .nav-dropdown.open {
+    display: flex;
+    animation: slideDown 0.15s ease-out;
+  }
 
-        button, .download-link {
-            padding: 0.65rem 1.25rem;
-            font-size: 0.95rem;
-            font-weight: 600;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
-        }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
-        button {
-            background-color: var(--btn-bg);
-            color: var(--btn-text);
-        }
+  .dropdown-header {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    padding: 12px 16px 8px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border-color);
+  }
 
-        .download-link {
-            background-color: transparent;
-            color: var(--text-color);
-            border: 1px solid currentColor;
-            opacity: 0.85;
-        }
+  .nav-link {
+    padding: 13px 16px;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background-color 0.15s;
+  }
 
-        button:hover, .download-link:hover {
-            opacity: 0.9;
-        }
-    </style>
+  .nav-link:hover {
+    background-color: var(--bg-surface-hover);
+  }
+
+  .nav-link.active {
+    background-color: var(--accent-soft);
+    color: #60a5fa;
+    border-left: 3px solid var(--accent);
+  }
+
+  /* Inline Quick Pills on Navbar */
+  .nav-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 12px;
+  }
+
+  .pill-link {
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 8px;
+    transition: all 0.15s;
+  }
+
+  .pill-link:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-surface-hover);
+  }
+
+  .pill-link.active {
+    color: #ffffff;
+    background-color: var(--accent);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  /* Main Layout Container */
+  .container {
+    max-width: 1320px;
+    margin: 28px auto;
+    padding: 0 24px;
+  }
+
+  .page-header {
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .page-header h1 {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .page-header p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+
+  /* Cards & Panels */
+  .card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .btn {
+    background-color: var(--accent);
+    color: #ffffff;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.15s;
+  }
+
+  .btn:hover {
+    background-color: var(--accent-hover);
+  }
+
+  .btn-secondary {
+    background-color: var(--bg-surface-hover);
+    color: var(--text-primary);
+    border: 1px solid #475569;
+  }
+
+  .btn-secondary:hover {
+    background-color: #475569;
+  }
+
+  .hero-banner {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .hero-banner h1 {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .hero-banner p {
+    color: var(--text-secondary);
+    max-width: 620px;
+    font-size: 15px;
+  }
+  .portal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+  .portal-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 24px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .portal-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+  }
+  .card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 16px;
+  }
+  .portal-card h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .portal-card p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+  }
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: #60a5fa;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-color);
+  }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .stat-box {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .stat-box .label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    font-weight: 700;
+  }
+  .stat-box .value {
+    font-size: 26px;
+    font-weight: 800;
+    margin-top: 6px;
+    color: var(--text-primary);
+  }
+
+  [data-theme="light"] .hero-banner {
+    background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-surface-2, #f1f5f9) 100%);
+  }
+
+  /* Shared Theme Popover & Light Mode Support */
+  [data-theme="light"] {
+    --bg-main: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-surface-2: #f1f5f9;
+    --bg-surface-hover: #e2e8f0;
+    --bg-input: #f8fafc;
+    --border-color: #e2e8f0;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: rgba(37, 99, 235, 0.12);
+    --accent-border: rgba(37, 99, 235, 0.28);
+  }
+
+  .theme-anchor {
+    position: relative;
+  }
+
+  .theme-trigger-btn {
+    background-color: var(--bg-main, #0f172a);
+    border: 1px solid var(--border-color, #334155);
+    color: var(--text-secondary, #94a3b8);
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+
+  .theme-trigger-btn:hover {
+    border-color: #64748b;
+    color: var(--text-primary, #f8fafc);
+    background-color: var(--bg-surface-hover, #334155);
+  }
+
+  .theme-trigger-btn.active {
+    border-color: var(--accent, #3b82f6);
+    color: #60a5fa;
+    background-color: var(--accent-soft, rgba(59, 130, 246, 0.15));
+  }
+
+  .theme-popup {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 310px;
+    background-color: var(--bg-surface, #1e293b);
+    border: 1px solid var(--border-color, #334155);
+    border-radius: 14px;
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
+    padding: 14px;
+    z-index: 260;
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+    color: var(--text-primary, #f8fafc);
+  }
+
+  .theme-popup.open {
+    display: flex;
+  }
+
+  .theme-popup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-color, #334155);
+  }
+
+  .theme-popup-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary, #f8fafc);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .theme-close-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary, #94a3b8);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 6px;
+  }
+
+  .theme-close-btn:hover {
+    color: var(--text-primary, #f8fafc);
+  }
+
+  .theme-mode-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background-color: var(--bg-main, #0f172a);
+    padding: 3px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color, #334155);
+  }
+
+  .mode-choice-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary, #94a3b8);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .mode-choice-btn.active {
+    background-color: var(--bg-surface, #1e293b);
+    color: var(--text-primary, #f8fafc);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  }
+
+  .customizer-block {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .customizer-block.disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  .customizer-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary, #94a3b8);
+  }
+
+  .customizer-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: var(--text-secondary, #94a3b8);
+  }
+
+  .dark-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background-color: var(--bg-main, #0f172a);
+    border: 1px solid var(--border-color, #334155);
+    outline: none;
+    cursor: pointer;
+  }
+
+  .dark-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: var(--accent, #3b82f6);
+    border: 2px solid var(--bg-surface, #1e293b);
+    cursor: pointer;
+  }
+
+  .color-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .color-swatch-input {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 34px;
+    height: 30px;
+    border: 1px solid var(--border-color, #334155);
+    border-radius: 7px;
+    background: transparent;
+    cursor: pointer;
+    padding: 2px;
+    flex-shrink: 0;
+  }
+
+  .color-swatch-input::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  .color-swatch-input::-webkit-color-swatch {
+    border: none;
+    border-radius: 5px;
+  }
+
+  .hex-mini-input {
+    flex: 1;
+    min-width: 0;
+    background-color: var(--bg-main, #0f172a);
+    border: 1px solid var(--border-color, #334155);
+    color: var(--text-primary, #f8fafc);
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    outline: none;
+  }
+
+  .preset-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .preset-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    border: 2px solid var(--bg-surface, #1e293b);
+    box-shadow: 0 0 0 1px var(--border-color, #334155);
+    cursor: pointer;
+  }
+
+  .theme-popup-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-color, #334155);
+  }
+
+</style>
 </head>
 <body>
-    <nav>
-        <div class="nav-links">
-            <a href="Home.html" class="active">Home</a>
-            <a href="Game-List.html">Game List</a>
-            <a href="CSR-Cheat-Sheet.html">CSR Cheat Sheet</a>
-            <a href="Dark-Mode.html">Dark Mode</a>
+  
+  <header class="navbar">
+    <div class="nav-left">
+      <button id="logoBtn" class="logo-btn" title="Click to open page menu">67</button>
+      
+      <!-- Dropdown Menu when 67 Logo is clicked -->
+      <nav id="navDropdown" class="nav-dropdown">
+        <div class="dropdown-header">67 CSR Portal Pages</div>
+        <a href="Home.html" class="nav-link active">
+          <span>🏠 Home / Dashboard</span>
+        </a>
+        <a href="CSR-Cheat-Sheet.html" class="nav-link ">
+          <span>📋 CSR Cheat Sheet</span>
+        </a>
+        <a href="Game-List.html" class="nav-link ">
+          <span>🚫 Game List</span>
+        </a>
+        <a href="Dark-Mode.html" class="nav-link ">
+          <span>🌙 Dark Mode</span>
+        </a>
+      </nav>
+
+      <!-- Direct Quick Navigation Links -->
+      <div class="nav-pills">
+        <a href="Home.html" class="pill-link active">Home</a>
+        <a href="CSR-Cheat-Sheet.html" class="pill-link ">CSR Cheat Sheet</a>
+        <a href="Game-List.html" class="pill-link ">Game List</a>
+        <a href="Dark-Mode.html" class="pill-link ">Dark Mode</a>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <span>67 Operations Hub</span>
+
+        <div class="theme-anchor" id="themeAnchor">
+          <button type="button" class="theme-trigger-btn" id="themeBtn" title="Theme &amp; Color Settings" aria-expanded="false" aria-controls="themePopup">
+            <span id="themeIcon">☀️</span>
+            <span>🎨</span>
+          </button>
+
+          <div class="theme-popup" id="themePopup" role="dialog" aria-label="Theme and color settings">
+            <div class="theme-popup-header">
+              <span class="theme-popup-title">🎨 Theme &amp; Colors</span>
+              <button type="button" class="theme-close-btn" id="closeThemePopupBtn" title="Close">✕</button>
+            </div>
+
+            <div class="theme-mode-row" role="group" aria-label="Color mode">
+              <button type="button" class="mode-choice-btn active" data-theme-mode="dark">🌙 Dark (Slate)</button>
+              <button type="button" class="mode-choice-btn" data-theme-mode="light">☀️ Light</button>
+            </div>
+
+            <div class="customizer-block" id="darkIntensityBlock">
+              <div class="customizer-label-row">
+                <span>Dark Mode Depth</span>
+                <span class="customizer-value" id="darkDepthVal">25%</span>
+              </div>
+              <input type="range" id="darkDepthSlider" class="dark-slider" min="0" max="100" value="25">
+            </div>
+
+            <div class="customizer-block">
+              <div class="customizer-label-row">
+                <span>Accent Color</span>
+                <span class="customizer-value" id="accentHexLabel">#3b82f6</span>
+              </div>
+              <div class="color-picker-row">
+                <input type="color" id="accentColorPicker" class="color-swatch-input" value="#3b82f6" title="Pick accent color">
+                <input type="text" id="accentHexInput" class="hex-mini-input" value="#3b82f6" maxlength="7" placeholder="#3b82f6">
+              </div>
+              <div class="preset-dots" id="accentPresets">
+                <button type="button" class="preset-dot" data-accent="#3b82f6" style="background:#3b82f6" title="Portal Blue"></button>
+                <button type="button" class="preset-dot" data-accent="#7c3aed" style="background:#7c3aed" title="Violet"></button>
+                <button type="button" class="preset-dot" data-accent="#059669" style="background:#059669" title="Emerald"></button>
+                <button type="button" class="preset-dot" data-accent="#e11d48" style="background:#e11d48" title="Rose"></button>
+                <button type="button" class="preset-dot" data-accent="#ea580c" style="background:#ea580c" title="Orange"></button>
+              </div>
+            </div>
+
+            <div class="customizer-block">
+              <div class="customizer-label-row">
+                <span>Background Color</span>
+                <span class="customizer-value" id="bgHexLabel">#0f172a</span>
+              </div>
+              <div class="color-picker-row">
+                <input type="color" id="bgColorPicker" class="color-swatch-input" value="#0f172a" title="Pick background color">
+                <input type="text" id="bgHexInput" class="hex-mini-input" value="#0f172a" maxlength="7" placeholder="#0f172a">
+              </div>
+              <div class="preset-dots" id="bgPresets">
+                <button type="button" class="preset-dot" data-bg="#0f172a" style="background:#0f172a" title="Portal Slate Navy"></button>
+                <button type="button" class="preset-dot" data-bg="#18181b" style="background:#18181b" title="Zinc Dark"></button>
+                <button type="button" class="preset-dot" data-bg="#09090b" style="background:#09090b" title="Deep Charcoal"></button>
+                <button type="button" class="preset-dot" data-bg="#f8fafc" style="background:#f8fafc" title="Crisp Light"></button>
+                <button type="button" class="preset-dot" data-bg="#f4f1ea" style="background:#f4f1ea" title="Warm Paper"></button>
+              </div>
+            </div>
+
+            <div class="theme-popup-footer">
+              <span class="customizer-value">Auto-saved across pages</span>
+              <button type="button" class="theme-close-btn" id="resetThemeBtn">Reset Colors</button>
+            </div>
+          </div>
         </div>
-        <button id="theme-toggle" aria-label="Toggle Dark Mode">Dark Mode</button>
-    </nav>
-    <main>
-        <div class="container">
-            <h1>Home</h1>
-            <p>Welcome! Use the navigation bar above to visit Game List, CSR Cheat Sheet, or Dark Mode. Press <strong>Ctrl + D</strong> (or <strong>Cmd + D</strong>) anytime to toggle dark mode.</p>
 
+    </div>
+  </header>
+
+
+  <main class="container">
+    <div class="hero-banner">
+      <div>
+        <h1>Welcome to the 67 CSR Workspace</h1>
+        <p>Quickly access your Customer Service Representative guidelines, spiel templates, and the updated Forbidden / Double-Check Game List. Click the <strong>67</strong> logo anytime to switch pages.</p>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="CSR-Cheat-Sheet.html" class="btn">Open CSR Cheat Sheet →</a>
+        <a href="Game-List.html" class="btn btn-secondary">Check Game List →</a>
+        <a href="Dark-Mode.html" class="btn btn-secondary">🌙 Dark Mode Guide →</a>
+      </div>
+    </div>
+
+    <div class="portal-grid">
+      <a href="CSR-Cheat-Sheet.html" class="portal-card">
+        <div>
+          <div class="card-icon" style="background: var(--accent-soft); color: #60a5fa;">📋</div>
+          <h2>CSR Cheat Sheet</h2>
+          <p>Standard operating procedures, quick reply spiels, bonus & turnover rules, escalation checklists, and account verification guidelines.</p>
         </div>
-    </main>
-    <script>
-        const toggleBtn = document.getElementById('theme-toggle');
-        const body = document.body;
+        <div class="card-footer">
+          <span>Go to CSR-Cheat-Sheet.html</span>
+          <span>↗</span>
+        </div>
+      </a>
 
-        function setTheme(isDark) {
-            body.classList.toggle('dark-mode', isDark);
-            if (toggleBtn) {
-                toggleBtn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
-            }
-            localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
+      <a href="Game-List.html" class="portal-card">
+        <div>
+          <div class="card-icon" style="background: var(--danger-soft); color: #f87171;">🚫</div>
+          <h2>Restricted Game List</h2>
+          <p>Searchable & filterable database of all 105 forbidden / double-check games flagged for Turnover Manipulation, Hidden Money, Opposing Bets, or VS Other Players.</p>
+        </div>
+        <div class="card-footer">
+          <span>Go to Game-List.html</span>
+          <span>↗</span>
+        </div>
+      </a>
+
+      <a href="Dark-Mode.html" class="portal-card">
+        <div>
+          <div class="card-icon" style="background: rgba(168, 85, 247, 0.16); color: #c084fc;">🌙</div>
+          <h2>WG Dark Mode &amp; Tutorials</h2>
+          <p>Download the WG Dark Mode extension package and follow step-by-step visual guides for Chrome Extension Mode or DevTools Console injection.</p>
+        </div>
+        <div class="card-footer">
+          <span>Go to Dark-Mode.html</span>
+          <span>↗</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="label">Total Restricted Games</div>
+        <div class="value">105</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Providers</div>
+        <div class="value">20</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Game Types Covered</div>
+        <div class="value">6</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Violation Tags Tracked</div>
+        <div class="value">4</div>
+      </div>
+    </div>
+  </main>
+
+<script>
+
+  const logoBtn = document.getElementById('logoBtn');
+  const navDropdown = document.getElementById('navDropdown');
+
+  logoBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    navDropdown.classList.toggle('open');
+  });
+
+  document.addEventListener('click', () => {
+    navDropdown.classList.remove('open');
+  });
+
+
+  // Cross-Page Theme Synchronization via localStorage + storage event
+  const PORTAL_THEME_KEYS = {
+    THEME: "csr_portal_theme",
+    DARK_DEPTH: "csr_portal_dark_depth",
+    ACCENT: "csr_portal_accent",
+    BG_COLOR: "csr_portal_bg_color"
+  };
+
+  const PORTAL_DEFAULT_THEME = {
+    theme: "dark",
+    darkDepth: 25,
+    accent: "#3b82f6",
+    bgColor: "#0f172a"
+  };
+
+  function normalizeHexColor(val) {
+    if (!val) return null;
+    let s = String(val).trim();
+    if (!s.startsWith("#")) s = "#" + s;
+    if (/^#[0-9a-fA-F]{3}$/.test(s)) {
+      s = "#" + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+    }
+    return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toLowerCase() : null;
+  }
+
+  function hexToRgbColor(hex) {
+    const clean = normalizeHexColor(hex) || "#000000";
+    return {
+      r: parseInt(clean.slice(1, 3), 16),
+      g: parseInt(clean.slice(3, 5), 16),
+      b: parseInt(clean.slice(5, 7), 16)
+    };
+  }
+
+  function rgbToHexColor(r, g, b) {
+    const clamp = n => Math.max(0, Math.min(255, Math.round(n)));
+    return "#" + [clamp(r), clamp(g), clamp(b)]
+      .map(x => x.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  function mixHexColors(hexA, hexB, t) {
+    const a = hexToRgbColor(hexA);
+    const b = hexToRgbColor(hexB);
+    const ratio = Math.max(0, Math.min(1, t));
+    return rgbToHexColor(
+      a.r + (b.r - a.r) * ratio,
+      a.g + (b.g - a.g) * ratio,
+      a.b + (b.b - a.b) * ratio
+    );
+  }
+
+  function calcLuminance(hex) {
+    const { r, g, b } = hexToRgbColor(hex);
+    const toLin = c => {
+      const s = c / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+  }
+
+  function readThemeFromStorage() {
+    const savedDepth = Number(localStorage.getItem(PORTAL_THEME_KEYS.DARK_DEPTH));
+    return {
+      theme: localStorage.getItem(PORTAL_THEME_KEYS.THEME) || PORTAL_DEFAULT_THEME.theme,
+      darkDepth: Number.isFinite(savedDepth) && localStorage.getItem(PORTAL_THEME_KEYS.DARK_DEPTH) !== null
+        ? Math.max(0, Math.min(100, savedDepth))
+        : PORTAL_DEFAULT_THEME.darkDepth,
+      accent: normalizeHexColor(localStorage.getItem(PORTAL_THEME_KEYS.ACCENT)) || PORTAL_DEFAULT_THEME.accent,
+      bgColor: normalizeHexColor(localStorage.getItem(PORTAL_THEME_KEYS.BG_COLOR)) || PORTAL_DEFAULT_THEME.bgColor
+    };
+  }
+
+  let portalThemeState = readThemeFromStorage();
+  let themePopupOpen = false;
+
+  function applyPortalTheme(saveToStorage = true) {
+    const root = document.documentElement;
+    const isDark = portalThemeState.theme === "dark";
+    root.setAttribute("data-theme", portalThemeState.theme);
+
+    const iconEl = document.getElementById("themeIcon");
+    if (iconEl) iconEl.textContent = isDark ? "☀️" : "🌙";
+
+    const managedProps = [
+      "--bg-app", "--bg-main", "--bg-input", "--bg-surface", "--bg-surface-2", "--bg-surface-hover", "--bg-header",
+      "--text-primary", "--text-secondary", "--text-muted",
+      "--border", "--border-color", "--border-hover",
+      "--accent", "--accent-hover", "--accent-soft", "--accent-border"
+    ];
+    managedProps.forEach(p => root.style.removeProperty(p));
+
+    const depthRatio = portalThemeState.darkDepth / 100;
+    if (isDark) {
+      const defaultDarkApp = mixHexColors("#0f172a", "#020617", depthRatio);
+      const defaultDarkSurface = mixHexColors("#1e293b", "#0f172a", depthRatio);
+      const defaultDarkSurface2 = mixHexColors("#162032", "#0b1120", depthRatio);
+      const defaultDarkHover = mixHexColors("#334155", "#1e293b", depthRatio);
+      const defaultDarkBorder = mixHexColors("#334155", "#1e293b", depthRatio);
+
+      root.style.setProperty("--bg-app", defaultDarkApp);
+      root.style.setProperty("--bg-main", defaultDarkApp);
+      root.style.setProperty("--bg-input", defaultDarkApp);
+      root.style.setProperty("--bg-surface", defaultDarkSurface);
+      root.style.setProperty("--bg-surface-2", defaultDarkSurface2);
+      root.style.setProperty("--bg-surface-hover", defaultDarkHover);
+      root.style.setProperty("--border", defaultDarkBorder);
+      root.style.setProperty("--border-color", defaultDarkBorder);
+      root.style.setProperty("--bg-header", defaultDarkSurface);
+    }
+
+    let effectiveBg = isDark
+      ? mixHexColors("#0f172a", "#020617", depthRatio)
+      : "#f8fafc";
+
+    if (portalThemeState.bgColor && portalThemeState.bgColor !== "#0f172a") {
+      effectiveBg = portalThemeState.bgColor;
+      const isLightBg = calcLuminance(effectiveBg) > 0.25;
+
+      root.style.setProperty("--bg-app", effectiveBg);
+      root.style.setProperty("--bg-main", effectiveBg);
+      root.style.setProperty("--bg-input", effectiveBg);
+      root.style.setProperty("--bg-header", effectiveBg);
+
+      if (isLightBg) {
+        const surface = mixHexColors(effectiveBg, "#ffffff", 0.72);
+        const surface2 = mixHexColors(effectiveBg, "#0f172a", 0.055);
+        const border = mixHexColors(effectiveBg, "#0f172a", 0.13);
+        const borderHover = mixHexColors(effectiveBg, "#0f172a", 0.24);
+        root.style.setProperty("--bg-surface", surface);
+        root.style.setProperty("--bg-surface-2", surface2);
+        root.style.setProperty("--bg-surface-hover", border);
+        root.style.setProperty("--border", border);
+        root.style.setProperty("--border-color", border);
+        root.style.setProperty("--border-hover", borderHover);
+        root.style.setProperty("--text-primary", "#0f172a");
+        root.style.setProperty("--text-secondary", "#475569");
+        root.style.setProperty("--text-muted", "#64748b");
+      } else {
+        const surface = mixHexColors(effectiveBg, "#ffffff", 0.07);
+        const surface2 = mixHexColors(effectiveBg, "#ffffff", 0.04);
+        const border = mixHexColors(effectiveBg, "#ffffff", 0.16);
+        const borderHover = mixHexColors(effectiveBg, "#ffffff", 0.26);
+        root.style.setProperty("--bg-surface", surface);
+        root.style.setProperty("--bg-surface-2", surface2);
+        root.style.setProperty("--bg-surface-hover", border);
+        root.style.setProperty("--border", border);
+        root.style.setProperty("--border-color", border);
+        root.style.setProperty("--border-hover", borderHover);
+        root.style.setProperty("--text-primary", "#f8fafc");
+        root.style.setProperty("--text-secondary", "#94a3b8");
+        root.style.setProperty("--text-muted", "#64748b");
+      }
+    }
+
+    const effectiveAccent = portalThemeState.accent || (isDark ? "#3b82f6" : "#2563eb");
+    if (portalThemeState.accent) {
+      const rgbAcc = hexToRgbColor(effectiveAccent);
+      const hoverHex = mixHexColors(effectiveAccent, "#000000", 0.16);
+      root.style.setProperty("--accent", effectiveAccent);
+      root.style.setProperty("--accent-hover", hoverHex);
+      root.style.setProperty("--accent-soft", `rgba(${rgbAcc.r}, ${rgbAcc.g}, ${rgbAcc.b}, ${isDark ? 0.18 : 0.12})`);
+      root.style.setProperty("--accent-border", `rgba(${rgbAcc.r}, ${rgbAcc.g}, ${rgbAcc.b}, 0.35)`);
+    }
+
+    if (saveToStorage) {
+      localStorage.setItem(PORTAL_THEME_KEYS.THEME, portalThemeState.theme);
+      localStorage.setItem(PORTAL_THEME_KEYS.DARK_DEPTH, String(portalThemeState.darkDepth));
+      localStorage.setItem(PORTAL_THEME_KEYS.ACCENT, portalThemeState.accent || PORTAL_DEFAULT_THEME.accent);
+      localStorage.setItem(PORTAL_THEME_KEYS.BG_COLOR, portalThemeState.bgColor || PORTAL_DEFAULT_THEME.bgColor);
+    }
+
+    syncPortalThemeUI(effectiveAccent, effectiveBg);
+  }
+
+  function syncPortalThemeUI(currentAccent, currentBg) {
+    const isDark = portalThemeState.theme === "dark";
+    document.querySelectorAll(".mode-choice-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.themeMode === portalThemeState.theme);
+    });
+
+    const depthBlock = document.getElementById("darkIntensityBlock");
+    if (depthBlock) depthBlock.classList.toggle("disabled", !isDark);
+
+    const slider = document.getElementById("darkDepthSlider");
+    const depthVal = document.getElementById("darkDepthVal");
+    if (slider) slider.value = portalThemeState.darkDepth;
+    if (depthVal) depthVal.textContent = `${portalThemeState.darkDepth}%`;
+
+    const accPicker = document.getElementById("accentColorPicker");
+    const accHex = document.getElementById("accentHexInput");
+    const accLbl = document.getElementById("accentHexLabel");
+    if (accPicker) accPicker.value = currentAccent;
+    if (accHex) accHex.value = currentAccent;
+    if (accLbl) accLbl.textContent = currentAccent;
+
+    const bgPicker = document.getElementById("bgColorPicker");
+    const bgHex = document.getElementById("bgHexInput");
+    const bgLbl = document.getElementById("bgHexLabel");
+    if (bgPicker) bgPicker.value = currentBg;
+    if (bgHex) bgHex.value = currentBg;
+    if (bgLbl) bgLbl.textContent = currentBg;
+  }
+
+  function initSharedThemeControls() {
+    const tBtn = document.getElementById("themeBtn");
+    const tPopup = document.getElementById("themePopup");
+    const tAnchor = document.getElementById("themeAnchor");
+    if (!tBtn || !tPopup || !tAnchor) return;
+
+    function setPopup(open) {
+      themePopupOpen = typeof open === "boolean" ? open : !themePopupOpen;
+      tPopup.classList.toggle("open", themePopupOpen);
+      tBtn.setAttribute("aria-expanded", String(themePopupOpen));
+      tBtn.classList.toggle("active", themePopupOpen);
+    }
+
+    tBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setPopup();
+    });
+
+    document.getElementById("closeThemePopupBtn")?.addEventListener("click", () => setPopup(false));
+
+    document.addEventListener("click", (e) => {
+      if (themePopupOpen && !tAnchor.contains(e.target)) {
+        setPopup(false);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && themePopupOpen) {
+        setPopup(false);
+      }
+    });
+
+    document.querySelectorAll(".mode-choice-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        portalThemeState.theme = btn.dataset.themeMode;
+        if (portalThemeState.theme === "light" && calcLuminance(portalThemeState.bgColor) <= 0.25) {
+          portalThemeState.bgColor = "#f8fafc";
+        } else if (portalThemeState.theme === "dark" && calcLuminance(portalThemeState.bgColor) > 0.25) {
+          portalThemeState.bgColor = mixHexColors("#0f172a", "#020617", portalThemeState.darkDepth / 100);
         }
+        applyPortalTheme(true);
+      });
+    });
 
-        if (localStorage.getItem('darkMode') === 'enabled') {
-            setTheme(true);
-        }
+    document.getElementById("darkDepthSlider")?.addEventListener("input", (e) => {
+      portalThemeState.darkDepth = Number(e.target.value);
+      portalThemeState.bgColor = mixHexColors("#0f172a", "#020617", portalThemeState.darkDepth / 100);
+      applyPortalTheme(true);
+    });
 
-        if (toggleBtn) {
-            toggleBtn.addEventListener('click', () => {
-                setTheme(!body.classList.contains('dark-mode'));
-            });
-        }
+    document.getElementById("accentColorPicker")?.addEventListener("input", (e) => {
+      const norm = normalizeHexColor(e.target.value);
+      if (norm) {
+        portalThemeState.accent = norm;
+        applyPortalTheme(true);
+      }
+    });
 
-        document.addEventListener('keydown', (e) => {
-            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
-                e.preventDefault();
-                setTheme(!body.classList.contains('dark-mode'));
-            }
-        });
-    </script>
+    document.getElementById("accentHexInput")?.addEventListener("input", (e) => {
+      const norm = normalizeHexColor(e.target.value);
+      if (norm) {
+        portalThemeState.accent = norm;
+        applyPortalTheme(true);
+      }
+    });
+
+    document.getElementById("accentPresets")?.addEventListener("click", (e) => {
+      const dot = e.target.closest(".preset-dot");
+      if (!dot) return;
+      const norm = normalizeHexColor(dot.dataset.accent);
+      if (norm) {
+        portalThemeState.accent = norm;
+        applyPortalTheme(true);
+      }
+    });
+
+    document.getElementById("bgColorPicker")?.addEventListener("input", (e) => {
+      const norm = normalizeHexColor(e.target.value);
+      if (norm) {
+        portalThemeState.bgColor = norm;
+        portalThemeState.theme = calcLuminance(norm) > 0.25 ? "light" : "dark";
+        applyPortalTheme(true);
+      }
+    });
+
+    document.getElementById("bgHexInput")?.addEventListener("input", (e) => {
+      const norm = normalizeHexColor(e.target.value);
+      if (norm) {
+        portalThemeState.bgColor = norm;
+        portalThemeState.theme = calcLuminance(norm) > 0.25 ? "light" : "dark";
+        applyPortalTheme(true);
+      }
+    });
+
+    document.getElementById("bgPresets")?.addEventListener("click", (e) => {
+      const dot = e.target.closest(".preset-dot");
+      if (!dot) return;
+      const norm = normalizeHexColor(dot.dataset.bg);
+      if (norm) {
+        portalThemeState.bgColor = norm;
+        portalThemeState.theme = calcLuminance(norm) > 0.25 ? "light" : "dark";
+        applyPortalTheme(true);
+      }
+    });
+
+    document.getElementById("resetThemeBtn")?.addEventListener("click", () => {
+      portalThemeState = { ...PORTAL_DEFAULT_THEME };
+      applyPortalTheme(true);
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (Object.values(PORTAL_THEME_KEYS).includes(e.key)) {
+        portalThemeState = readThemeFromStorage();
+        applyPortalTheme(false);
+      }
+    });
+
+    applyPortalTheme(false);
+  }
+
+  initSharedThemeControls();
+</script>
 </body>
 </html>
