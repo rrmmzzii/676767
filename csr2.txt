@@ -1,0 +1,96 @@
+(() => {
+    const existingUI = document.getElementById('auto-accept-hud');
+    if (existingUI) existingUI.remove();
+    const existingToggle = document.getElementById('auto-accept-mini-toggle');
+    if (existingToggle) existingToggle.remove();
+
+    let active = false;
+    let visible = true;
+    let timer = null;
+
+    const toggleContainer = document.createElement('div');
+    toggleContainer.id = 'auto-accept-mini-toggle';
+    Object.assign(toggleContainer.style, {
+        position: 'fixed',
+        bottom: '10px',
+        right: '10px',
+        zIndex: '999999',
+        width: '26px',
+        height: '14px',
+        borderRadius: '7px',
+        cursor: 'pointer',
+        transition: 'background-color 0.15s ease',
+        userSelect: 'none',
+        display: 'flex',
+        alignItems: 'center',
+        padding: '2px',
+        boxSizing: 'border-box',
+        border: '1px solid rgba(255, 255, 255, 0.12)'
+    });
+
+    const thumb = document.createElement('div');
+    Object.assign(thumb.style, {
+        width: '10px',
+        height: '10px',
+        borderRadius: '50%',
+        backgroundColor: '#d4d4d4',
+        transition: 'transform 0.15s ease',
+        transform: 'translateX(0px)'
+    });
+    toggleContainer.appendChild(thumb);
+
+    const updateToggleState = () => {
+        if (active) {
+            toggleContainer.style.backgroundColor = '#757575';
+            thumb.style.transform = 'translateX(10px)';
+        } else {
+            toggleContainer.style.backgroundColor = '#141414';
+            thumb.style.transform = 'translateX(0px)';
+        }
+    };
+
+    document.body.appendChild(toggleContainer);
+    updateToggleState();
+
+    const clickAccept = () => {
+        if (!active) return;
+
+        const buttons = document.querySelectorAll('button.primaryGreen');
+        for (const btn of buttons) {
+            if (btn.textContent.trim().toLowerCase() === 'accept' && !btn.disabled) {
+                btn.click();
+            }
+        }
+
+        const nextDelay = Math.floor(Math.random() * 101) + 100;
+        timer = setTimeout(clickAccept, nextDelay);
+    };
+
+    const toggleScript = () => {
+        active = !active;
+        if (active) {
+            clickAccept();
+        } else {
+            clearTimeout(timer);
+        }
+        updateToggleState();
+    };
+
+    toggleContainer.addEventListener('click', toggleScript);
+
+    window.addEventListener('keydown', (e) => {
+        if (e.code === 'AltRight') {
+            e.preventDefault();
+            visible = !visible;
+            toggleContainer.style.display = visible ? 'flex' : 'none';
+            return;
+        }
+
+        const tag = e.target.tagName.toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;
+
+        if (e.key.toLowerCase() === 'l') {
+            toggleScript();
+        }
+    });
+})();

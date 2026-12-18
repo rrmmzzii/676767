@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSR Auto-Accept — 67 CSR Portal</title>
+<style>
+  :root {
+    --bg-main: #0f172a;
+    --bg-surface: #1e293b;
+    --bg-surface-2: #162032;
+    --bg-surface-hover: #334155;
+    --bg-input: #0f172a;
+    --border-color: #334155;
+    --border-hover: #475569;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --accent-soft: rgba(59, 130, 246, 0.15);
+    --accent-border: rgba(59, 130, 246, 0.35);
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.16);
+    --purple: #a855f7;
+    --purple-soft: rgba(168, 85, 247, 0.16);
+    --warning: #f59e0b;
+    --warning-soft: rgba(245, 158, 11, 0.16);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  /* Password Gate Overlay */
+  #lock-screen {
+    position: fixed;
+    inset: 0;
+    background-color: #0f172a;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 9999;
+  }
+
+  .lock-card {
+    width: 100%;
+    max-width: 390px;
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+  }
+
+  .lock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #60a5fa;
+    background-color: rgba(59, 130, 246, 0.15);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+
+  .lock-card h1 {
+    font-size: 21px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: #f8fafc;
+  }
+
+  .lock-card p {
+    font-size: 13.5px;
+    color: #94a3b8;
+    margin-bottom: 20px;
+  }
+
+  .lock-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .lock-input {
+    width: 100%;
+    padding: 11px 14px;
+    font-size: 14px;
+    color: #f8fafc;
+    background-color: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .lock-input:focus {
+    border-color: #3b82f6;
+  }
+
+  .lock-submit-btn {
+    width: 100%;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+    background-color: #3b82f6;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+
+  .lock-submit-btn:hover {
+    background-color: #2563eb;
+  }
+
+  #lock-error {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #f87171;
+  }
+
+  .lock-hint {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  #portal-content {
+    display: none;
+  }
+
+  .navbar {
+    background-color: var(--bg-surface);
+    height: 64px;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+  }
+
+  .logo-btn {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 21px;
+    letter-spacing: -0.5px;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 2px solid #60a5fa;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    user-select: none;
+  }
+
+  .logo-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.55);
+  }
+
+  .nav-dropdown {
+    position: absolute;
+    top: 56px;
+    left: 0;
+    width: 240px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 200;
+  }
+
+  .nav-dropdown.open {
+    display: flex;
+    animation: slideDown 0.15s ease-out;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .dropdown-header {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    padding: 12px 16px 8px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .nav-link {
+    padding: 13px 16px;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background-color 0.15s;
+  }
+
+  .nav-link:hover {
+    background-color: var(--bg-surface-hover);
+  }
+
+  .nav-link.active {
+    background-color: var(--accent-soft);
+    color: #60a5fa;
+    border-left: 3px solid var(--accent);
+  }
+
+  .nav-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 12px;
+  }
+
+  .pill-link {
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 8px;
+    transition: all 0.15s;
+  }
+
+  .pill-link:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-surface-hover);
+  }
+
+  .pill-link.active {
+    color: #ffffff;
+    background-color: var(--accent);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .container {
+    max-width: 1320px;
+    margin: 28px auto 60px;
+    padding: 0 24px;
+  }
+
+  .hero-banner {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  [data-theme="light"] .hero-banner {
+    background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-surface-2, #f1f5f9) 100%);
+  }
+
+  .hero-banner h1 {
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .hero-banner p {
+    color: var(--text-secondary);
+    max-width: 660px;
+    font-size: 14.5px;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .btn {
+    background-color: var(--accent);
+    color: #ffffff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: background-color 0.15s, transform 0.12s;
+  }
+
+  .btn:hover {
+    background-color: var(--accent-hover);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background-color: var(--bg-surface-hover);
+    color: var(--text-primary);
+    border: 1px solid var(--border-hover);
+  }
+
+  .btn-secondary:hover {
+    background-color: var(--border-hover);
+  }
+
+  .btn-success {
+    background-color: var(--emerald);
+    color: #ffffff;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .info-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .info-card .label {
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    font-weight: 700;
+  }
+
+  .info-card .val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  kbd {
+    background: var(--bg-main);
+    border: 1px solid var(--border-hover);
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #60a5fa;
+  }
+
+  .tutorial-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .tutorial-card,
+  .script-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .tutorial-header,
+  .script-header {
+    padding: 16px 20px;
+    background-color: var(--bg-surface-2);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .tutorial-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .script-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .badge-pill {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .badge-recommended {
+    background-color: var(--emerald-soft);
+    color: #34d399;
+  }
+
+  .badge-console {
+    background-color: var(--purple-soft);
+    color: #c084fc;
+  }
+
+  .script-code-wrap {
+    background-color: var(--bg-main);
+    padding: 16px 20px;
+  }
+
+  .script-code {
+    width: 100%;
+    max-height: 360px;
+    overflow: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--text-primary);
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 14px 16px;
+    white-space: pre;
+    tab-size: 4;
+  }
+
+  .tutorial-img-wrap {
+    position: relative;
+    background-color: var(--bg-main);
+    padding: 14px;
+    cursor: zoom-in;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .tutorial-img-wrap img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    transition: transform 0.18s ease;
+  }
+
+  .tutorial-img-wrap:hover img {
+    transform: scale(1.01);
+  }
+
+  .zoom-hint {
+    position: absolute;
+    bottom: 24px;
+    right: 24px;
+    background: rgba(15, 23, 42, 0.85);
+    color: #f8fafc;
+    border: 1px solid #475569;
+    padding: 5px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  .steps-list {
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+  }
+
+  .step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: var(--accent-soft);
+    color: #60a5fa;
+    border: 1px solid var(--accent-border);
+    font-size: 11.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .step-item strong {
+    color: var(--text-primary);
+  }
+
+  code {
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    color: #60a5fa;
+  }
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(9, 13, 22, 0.9);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 350;
+    padding: 24px;
+    cursor: zoom-out;
+  }
+
+  .lightbox.open {
+    display: flex;
+  }
+
+  .lightbox-inner {
+    max-width: 1120px;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    cursor: default;
+  }
+
+  .lightbox-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #f8fafc;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .lightbox-inner img {
+    max-width: 100%;
+    max-height: 82vh;
+    object-fit: contain;
+    border-radius: 12px;
+    border: 1px solid #475569;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  }
+
+  [data-theme="light"] {
+    --bg-main: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-surface-2: #f1f5f9;
+    --bg-surface-hover: #e2e8f0;
+    --bg-input: #f8fafc;
+    --border-color: #e2e8f0;
+    --border-hover: #cbd5e1;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: rgba(37, 99, 235, 0.12);
+    --accent-border: rgba(37, 99, 235, 0.28);
+  }
+
+  .theme-anchor {
+    position: relative;
+  }
+
+  .theme-trigger-btn {
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+
+  .theme-trigger-btn:hover {
+    border-color: #64748b;
+    color: var(--text-primary);
+    background-color: var(--bg-surface-hover);
+  }
+
+  .theme-trigger-btn.active {
+    border-color: var(--accent);
+    color: #60a5fa;
+    background-color: var(--accent-soft);
+  }
+
+  .theme-popup {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 310px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
+    padding: 14px;
+    z-index: 260;
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+    color: var(--text-primary);
+  }
+
+  .theme-popup.open {
+    display: flex;
+  }
+
+  .theme-popup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .theme-popup-title {
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .theme-close-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 6px;
+  }
+
+  .theme-mode-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background-color: var(--bg-main);
+    padding: 3px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+  }
+
+  .mode-choice-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .mode-choice-btn.active {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  }
+
+  .customizer-block {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .customizer-block.disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  .customizer-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .customizer-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .dark-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    outline: none;
+    cursor: pointer;
+  }
+
+  .dark-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    border: 2px solid var(--bg-surface);
+    cursor: pointer;
+  }
+
+  .color-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .color-swatch-input {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 34px;
+    height: 30px;
+    border: 1px solid var(--border-color);
+    border-radius: 7px;
+    background: transparent;
+    cursor: pointer;
+    padding: 2px;
+    flex-shrink: 0;
+  }
+
+  .color-swatch-input::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  .color-swatch-input::-webkit-color-swatch {
+    border: none;
+    border-radius: 5px;
+  }
+
+  .hex-mini-input {
+    flex: 1;
+    min-width: 0;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    outline: none;
+  }
+
+  .preset-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .preset-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    border: 2px solid var(--bg-surface);
+    box-shadow: 0 0 0 1px var(--border-color);
+    cursor: pointer;
+  }
+
+  .theme-popup-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-color);
+  }
+</style>
+</head>
+<body>
+
+  <!-- Password Gate -->
+  <div id="lock-screen">
+    <form class="lock-card" id="password-form">
+      <div class="lock-badge">🔒 67 CSR Portal</div>
+      <h1>Enter Password</h1>
+      <p>Enter the password to access the CSR Auto-Accept Script &amp; Setup Guide.</p>
+
+      <div class="lock-input-group">
+        <input
+          type="password"
+          id="password-input"
+          class="lock-input"
+          placeholder="enter password here"
+          autocomplete="current-password"
+          required
+        />
+        <button type="submit" class="lock-submit-btn">Unlock</button>
+      </div>
+
+      <div id="lock-error" role="alert"></div>
+      <div class="lock-hint">Sample password: <code>enter password here</code></div>
+    </form>
+  </div>
+
+  <!-- Original Dark-Mode.html Content -->
+  <div id="portal-content">
+    <header class="navbar">
+      <div class="nav-left">
+        <button id="logoBtn" class="logo-btn" title="Click to open page menu">67</button>
+
+        <nav id="navDropdown" class="nav-dropdown">
+          <div class="dropdown-header">67 CSR Portal Pages</div>
+          <a href="Home.html" class="nav-link">
+            <span>🏠 Home / Dashboard</span>
+          </a>
+          <a href="CSR-Cheat-Sheet.html" class="nav-link">
+            <span>📋 CSR Cheat Sheet</span>
+          </a>
+          <a href="Game-List.html" class="nav-link">
+            <span>🚫 Game List</span>
+          </a>
+          <a href="Dark-Mode.html" class="nav-link">
+            <span>🌙 Dark Mode</span>
+          </a>
+          <a href="Auto-Accept.html" class="nav-link active">
+            <span>⚡ Auto-Accept</span>
+          </a>
+        </nav>
+
+        <div class="nav-pills">
+          <a href="Home.html" class="pill-link">Home</a>
+          <a href="CSR-Cheat-Sheet.html" class="pill-link">CSR Cheat Sheet</a>
+          <a href="Game-List.html" class="pill-link">Game List</a>
+          <a href="Dark-Mode.html" class="pill-link">Dark Mode</a>
+          <a href="Auto-Accept.html" class="pill-link active">Auto-Accept</a>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <span>CSR Auto-Accept Script</span>
+
+        <div class="theme-anchor" id="themeAnchor">
+          <button type="button" class="theme-trigger-btn" id="themeBtn" title="Theme &amp; Color Settings" aria-expanded="false" aria-controls="themePopup">
+            <span id="themeIcon">☀️</span>
+            <span>🎨</span>
+          </button>
+
+          <div class="theme-popup" id="themePopup" role="dialog" aria-label="Theme and color settings">
+            <div class="theme-popup-header">
+              <span class="theme-popup-title">🎨 Theme &amp; Colors</span>
+              <button type="button" class="theme-close-btn" id="closeThemePopupBtn" title="Close">✕</button>
+            </div>
+
+            <div class="theme-mode-row" role="group" aria-label="Color mode">
+              <button type="button" class="mode-choice-btn active" data-theme-mode="dark">🌙 Dark (Slate)</button>
+              <button type="button" class="mode-choice-btn" data-theme-mode="light">☀️ Light</button>
+            </div>
+
+            <div class="customizer-block" id="darkIntensityBlock">
+              <div class="customizer-label-row">
+                <span>Dark Mode Depth</span>
+                <span class="customizer-value" id="darkDepthVal">25%</span>
+              </div>
+              <input type="range" id="darkDepthSlider" class="dark-slider" min="0" max="100" value="25">
+            </div>
+
+            <div class="customizer-block">
+              <div class="customizer-label-row">
+                <span>Accent Color</span>
+                <span class="customizer-value" id="accentHexLabel">#3b82f6</span>
+              </div>
+              <div class="color-picker-row">
+                <input type="color" id="accentColorPicker" class="color-swatch-input" value="#3b82f6" title="Pick accent color">
+                <input type="text" id="accentHexInput" class="hex-mini-input" value="#3b82f6" maxlength="7" placeholder="#3b82f6">
+              </div>
+              <div class="preset-dots" id="accentPresets">
+                <button type="button" class="preset-dot" data-accent="#3b82f6" style="background:#3b82f6" title="Portal Blue"></button>
+                <button type="button" class="preset-dot" data-accent="#7c3aed" style="background:#7c3aed" title="Violet"></button>
+                <button type="button" class="preset-dot" data-accent="#059669" style="background:#059669" title="Emerald"></button>
+                <button type="button" class="preset-dot" data-accent="#e11d48" style="background:#e11d48" title="Rose"></button>
+                <button type="button" class="preset-dot" data-accent="#ea580c" style="background:#ea580c" title="Orange"></button>
+              </div>
+            </div>
+
+            <div class="customizer-block">
+              <div class="customizer-label-row">
+                <span>Background Color</span>
+                <span class="customizer-value" id="bgHexLabel">#0f172a</span>
+              </div>
+              <div class="color-picker-row">
+                <input type="color" id="bgColorPicker" class="color-swatch-input" value="#0f172a" title="Pick background color">
+                <input type="text" id="bgHexInput" class="hex-mini-input" value="#0f172a" maxlength="7" placeholder="#0f172a">
+              </div>
+              <div class="preset-dots" id="bgPresets">
+                <button type="button" class="preset-dot" data-bg="#0f172a" style="background:#0f172a" title="Portal Slate Navy"></button>
+                <button type="button" class="preset-dot" data-bg="#18181b" style="background:#18181b" title="Zinc Dark"></button>
+                <button type="button" class="preset-dot" data-bg="#09090b" style="background:#09090b" title="Deep Charcoal"></button>
+                <button type="button" class="preset-dot" data-bg="#f8fafc" style="background:#f8fafc" title="Crisp Light"></button>
+                <button type="button" class="preset-dot" data-bg="#f4f1ea" style="background:#f4f1ea" title="Warm Paper"></button>
+              </div>
+            </div>
+
+            <div class="theme-popup-footer">
+              <span class="customizer-value">Auto-saved across pages</span>
+              <button type="button" class="theme-close-btn" id="resetThemeBtn">Reset Colors</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="hero-banner">
+        <div>
+          <h1>⚡ CSR Auto-Accept Script &amp; Setup Guide</h1>
+          <p>Download or copy <code>csr2.txt</code> and follow the <strong>DevTools Console Injection</strong> guide below to activate the Auto-Accept Mini-Toggle in Live Help 100.</p>
+        </div>
+        <div class="hero-actions">
+          <a href="csr2.txt" download="csr2.txt" id="heroDownloadLink" class="btn">⬇️ Download csr2.txt</a>
+          <a href="Home.html" class="btn btn-secondary">🏠 Back to Dashboard</a>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <span class="label">Toggle Auto-Accept</span>
+          <div class="val"><kbd>L</kbd> Key (or click the bottom-right mini toggle)</div>
+        </div>
+        <div class="info-card">
+          <span class="label">Hide / Show Mini-Toggle</span>
+          <div class="val"><kbd>Right Alt</kbd> (<code>AltRight</code>)</div>
+        </div>
+        <div class="info-card">
+          <span class="label">Target Button</span>
+          <div class="val"><code>button.primaryGreen</code> ("Accept")</div>
+        </div>
+        <div class="info-card">
+          <span class="label">Portal Theme Shortcut</span>
+          <div class="val"><kbd>Ctrl + D</kbd> Toggle Portal Dark/Light</div>
+        </div>
+      </div>
+
+      <div class="tutorial-grid">
+        <!-- Copy Script Section -->
+        <section class="script-card" aria-label="Auto-Accept Script">
+          <div class="script-header">
+            <div class="tutorial-title-wrap">
+              <span style="font-size: 20px;">📄</span>
+              <h2 style="font-size: 16.5px; font-weight: 800;">Auto-Accept Script (csr2.txt)</h2>
+            </div>
+            <div class="script-actions">
+              <button type="button" id="copyScriptBtn" class="btn">📋 Copy Script</button>
+              <button type="button" id="downloadScriptBtn" class="btn btn-secondary">⬇️ Download csr2.txt</button>
+            </div>
+          </div>
+          <div class="script-code-wrap">
+            <pre class="script-code" id="csr2CodePre"><code id="csr2Code">(() =&gt; {
+    const existingUI = document.getElementById(&#x27;auto-accept-hud&#x27;);
+    if (existingUI) existingUI.remove();
+    const existingToggle = document.getElementById(&#x27;auto-accept-mini-toggle&#x27;);
+    if (existingToggle) existingToggle.remove();
+
+    let active = false;
+    let visible = true;
+    let timer = null;
+
+    const toggleContainer = document.createElement(&#x27;div&#x27;);
+    toggleContainer.id = &#x27;auto-accept-mini-toggle&#x27;;
+    Object.assign(toggleContainer.style, {
+        position: &#x27;fixed&#x27;,
+        bottom: &#x27;10px&#x27;,
+        right: &#x27;10px&#x27;,
+        zIndex: &#x27;999999&#x27;,
+        width: &#x27;26px&#x27;,
+        height: &#x27;14px&#x27;,
+        borderRadius: &#x27;7px&#x27;,
+        cursor: &#x27;pointer&#x27;,
+        transition: &#x27;background-color 0.15s ease&#x27;,
+        userSelect: &#x27;none&#x27;,
+        display: &#x27;flex&#x27;,
+        alignItems: &#x27;center&#x27;,
+        padding: &#x27;2px&#x27;,
+        boxSizing: &#x27;border-box&#x27;,
+        border: &#x27;1px solid rgba(255, 255, 255, 0.12)&#x27;
+    });
+
+    const thumb = document.createElement(&#x27;div&#x27;);
+    Object.assign(thumb.style, {
+        width: &#x27;10px&#x27;,
+        height: &#x27;10px&#x27;,
+        borderRadius: &#x27;50%&#x27;,
+        backgroundColor: &#x27;#d4d4d4&#x27;,
+        transition: &#x27;transform 0.15s ease&#x27;,
+        transform: &#x27;translateX(0px)&#x27;
+    });
+    toggleContainer.appendChild(thumb);
+
+    const updateToggleState = () =&gt; {
+        if (active) {
+            toggleContainer.style.backgroundColor = &#x27;#757575&#x27;;
+            thumb.style.transform = &#x27;translateX(10px)&#x27;;
+        } else {
+            toggleContainer.style.backgroundColor = &#x27;#141414&#x27;;
+            thumb.style.transform = &#x27;translateX(0px)&#x27;;
+        }
+    };
+
+    document.body.appendChild(toggleContainer);
+    updateToggleState();
+
+    const clickAccept = () =&gt; {
+        if (!active) return;
+
+        const buttons = document.querySelectorAll(&#x27;button.primaryGreen&#x27;);
+        for (const btn of buttons) {
+            if (btn.textContent.trim().toLowerCase() === &#x27;accept&#x27; &amp;&amp; !btn.disabled) {
+                btn.click();
+            }
+        }
+
+        const nextDelay = Math.floor(Math.random() * 101) + 100;
+        timer = setTimeout(clickAccept, nextDelay);
+    };
+
+    const toggleScript = () =&gt; {
+        active = !active;
+        if (active) {
+            clickAccept();
+        } else {
+            clearTimeout(timer);
+        }
+        updateToggleState();
+    };
+
+    toggleContainer.addEventListener(&#x27;click&#x27;, toggleScript);
+
+    window.addEventListener(&#x27;keydown&#x27;, (e) =&gt; {
+        if (e.code === &#x27;AltRight&#x27;) {
+            e.preventDefault();
+            visible = !visible;
+            toggleContainer.style.display = visible ? &#x27;flex&#x27; : &#x27;none&#x27;;
+            return;
+        }
+
+        const tag = e.target.tagName.toLowerCase();
+        if (tag === &#x27;input&#x27; || tag === &#x27;textarea&#x27; || e.target.isContentEditable) return;
+
+        if (e.key.toLowerCase() === &#x27;l&#x27;) {
+            toggleScript();
+        }
+    });
+})();</code></pre>
+          </div>
+        </section>
+
+        <!-- Single Tutorial Card -->
+        <article class="tutorial-card" data-method="devtools">
+          <div class="tutorial-header">
+            <div class="tutorial-title-wrap">
+              <span style="font-size: 20px;">🛠️</span>
+              <h2 style="font-size: 16.5px; font-weight: 800;">How to Inject Your Script into Live Help 100 (Using DevTools)</h2>
+            </div>
+            <span class="badge-pill badge-console">DevTools Console Injection</span>
+          </div>
+
+          <div class="tutorial-img-wrap" data-lightbox-src="DevTools-100-IMG.png" data-lightbox-title="How to Inject Your Script into Live Help 100 (Using DevTools)">
+            <img src="DevTools-100-IMG.png" alt="How to Inject Your Script into Live Help 100 (Using DevTools)">
+            <span class="zoom-hint">🔍 Click to Enlarge</span>
+          </div>
+
+          <div class="steps-list">
+            <div class="step-item"><span class="step-num">1</span><span>Right-click <code>csr2.txt</code> and choose <strong>Open with → Notepad</strong> (or just click <strong>Copy Script</strong> below).</span></div>
+            <div class="step-item"><span class="step-num">2</span><span>Copy the script inside <code>csr2.txt</code>.</span></div>
+            <div class="step-item"><span class="step-num">3</span><span>Right-click anywhere in <strong>Live Help 100</strong>, then click <strong>Inspect</strong>.</span></div>
+            <div class="step-item"><span class="step-num">4</span><span>Go to the <strong>Console</strong> tab and paste the copied script.</span></div>
+            <div class="step-item"><span class="step-num">5</span><span>If you see a pasting warning, type <code>allow pasting</code> and press <code>Enter</code>.</span></div>
+            <div class="step-item"><span class="step-num">6</span><span>Paste the script again and press <code>Enter</code> to activate the <strong>Auto-Accept Mini-Toggle</strong>.</span></div>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <div class="lightbox" id="imgLightbox" role="dialog" aria-modal="true">
+      <div class="lightbox-inner" onclick="event.stopPropagation()">
+        <div class="lightbox-top">
+          <span id="lightboxTitle">Tutorial Preview</span>
+          <button type="button" class="btn btn-secondary" id="closeLightboxBtn">Esc ✕</button>
+        </div>
+        <img id="lightboxImg" src="" alt="Tutorial Full View">
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Password Gate Logic
+  const CORRECT_PASSWORD = "autongani";
+
+  const lockScreen = document.getElementById('lock-screen');
+  const portalContent = document.getElementById('portal-content');
+  const passwordForm = document.getElementById('password-form');
+  const passwordInput = document.getElementById('password-input');
+  const lockError = document.getElementById('lock-error');
+
+  passwordForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (passwordInput.value === CORRECT_PASSWORD) {
+      lockError.textContent = '';
+      lockScreen.style.display = 'none';
+      portalContent.style.display = 'block';
+    } else {
+      lockError.textContent = 'Incorrect password. Please try again.';
+      passwordInput.select();
+    }
+  });
+
+  // Exact csr2.txt Script Contents & Actions
+  const CSR2_SCRIPT_CONTENT = "(() => {\n    const existingUI = document.getElementById('auto-accept-hud');\n    if (existingUI) existingUI.remove();\n    const existingToggle = document.getElementById('auto-accept-mini-toggle');\n    if (existingToggle) existingToggle.remove();\n\n    let active = false;\n    let visible = true;\n    let timer = null;\n\n    const toggleContainer = document.createElement('div');\n    toggleContainer.id = 'auto-accept-mini-toggle';\n    Object.assign(toggleContainer.style, {\n        position: 'fixed',\n        bottom: '10px',\n        right: '10px',\n        zIndex: '999999',\n        width: '26px',\n        height: '14px',\n        borderRadius: '7px',\n        cursor: 'pointer',\n        transition: 'background-color 0.15s ease',\n        userSelect: 'none',\n        display: 'flex',\n        alignItems: 'center',\n        padding: '2px',\n        boxSizing: 'border-box',\n        border: '1px solid rgba(255, 255, 255, 0.12)'\n    });\n\n    const thumb = document.createElement('div');\n    Object.assign(thumb.style, {\n        width: '10px',\n        height: '10px',\n        borderRadius: '50%',\n        backgroundColor: '#d4d4d4',\n        transition: 'transform 0.15s ease',\n        transform: 'translateX(0px)'\n    });\n    toggleContainer.appendChild(thumb);\n\n    const updateToggleState = () => {\n        if (active) {\n            toggleContainer.style.backgroundColor = '#757575';\n            thumb.style.transform = 'translateX(10px)';\n        } else {\n            toggleContainer.style.backgroundColor = '#141414';\n            thumb.style.transform = 'translateX(0px)';\n        }\n    };\n\n    document.body.appendChild(toggleContainer);\n    updateToggleState();\n\n    const clickAccept = () => {\n        if (!active) return;\n\n        const buttons = document.querySelectorAll('button.primaryGreen');\n        for (const btn of buttons) {\n            if (btn.textContent.trim().toLowerCase() === 'accept' && !btn.disabled) {\n                btn.click();\n            }\n        }\n\n        const nextDelay = Math.floor(Math.random() * 101) + 100;\n        timer = setTimeout(clickAccept, nextDelay);\n    };\n\n    const toggleScript = () => {\n        active = !active;\n        if (active) {\n            clickAccept();\n        } else {\n            clearTimeout(timer);\n        }\n        updateToggleState();\n    };\n\n    toggleContainer.addEventListener('click', toggleScript);\n\n    window.addEventListener('keydown', (e) => {\n        if (e.code === 'AltRight') {\n            e.preventDefault();\n            visible = !visible;\n            toggleContainer.style.display = visible ? 'flex' : 'none';\n            return;\n        }\n\n        const tag = e.target.tagName.toLowerCase();\n        if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;\n\n        if (e.key.toLowerCase() === 'l') {\n            toggleScript();\n        }\n    });\n})();";
+
+  const copyScriptBtn = document.getElementById('copyScriptBtn');
+  const downloadScriptBtn = document.getElementById('downloadScriptBtn');
+  const heroDownloadLink = document.getElementById('heroDownloadLink');
+
+  let copyTimeout = null;
+
+  async function copyCsr2Script() {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(CSR2_SCRIPT_CONTENT);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
+    } catch (_) {
+      const ta = document.createElement('textarea');
+      ta.value = CSR2_SCRIPT_CONTENT;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+
+    copyScriptBtn.textContent = '✅ Copied!';
+    copyScriptBtn.classList.add('btn-success');
+    clearTimeout(copyTimeout);
+    copyTimeout = setTimeout(() => {
+      copyScriptBtn.textContent = '📋 Copy Script';
+      copyScriptBtn.classList.remove('btn-success');
+    }, 2000);
+  }
+
+  function downloadCsr2Blob(e) {
+    if (window.location.protocol === 'file:' && e) {
+      e.preventDefault();
+    }
+    const blob = new Blob([CSR2_SCRIPT_CONTENT], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'csr2.txt';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  copyScriptBtn.addEventListener('click', copyCsr2Script);
+  downloadScriptBtn.addEventListener('click', () => downloadCsr2Blob(null));
+  heroDownloadLink.addEventListener('click', (e) => {
+    if (window.location.protocol === 'file:') {
+      downloadCsr2Blob(e);
+    }
+  });
+
+  // Original Portal Logic
+  const logoBtn = document.getElementById('logoBtn');
+  const navDropdown = document.getElementById('navDropdown');
+
+  logoBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    navDropdown.classList.toggle('open');
+  });
+
+  document.addEventListener('click', () => {
+    navDropdown.classList.remove('open');
+  });
+
+  const lightbox = document.getElementById('imgLightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxTitle = document.getElementById('lightboxTitle');
+
+  document.querySelectorAll('.tutorial-img-wrap').forEach(wrap => {
+    wrap.addEventListener('click', () => {
+      lightboxImg.src = wrap.dataset.lightboxSrc;
+      lightboxTitle.textContent = wrap.dataset.lightboxTitle || 'Tutorial Preview';
+      lightbox.classList.add('open');
+    });
+  });
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    lightboxImg.src = '';
+  }
+
+  lightbox.addEventListener('click', closeLightbox);
+  document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
+
+  const PORTAL_THEME_KEYS = {
+    THEME: "csr_portal_theme",
+    DARK_DEPTH: "csr_portal_dark_depth",
+    ACCENT: "csr_portal_accent",
+    BG_COLOR: "csr_portal_bg_color"
+  };
+
+  const PORTAL_DEFAULT_THEME = {
+    theme: "dark",
+    darkDepth: 25,
+    accent: "#3b82f6",
+    bgColor: "#0f172a"
+  };
+
+  function normalizeHexColor(val) {
+    if (!val) return null;
+    let s = String(val).trim();
+    if (!s.startsWith("#")) s = "#" + s;
+    if (/^#[0-9a-fA-F]{3}$/.test(s)) {
+      s = "#" + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+    }
+    return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toLowerCase() : null;
+  }
+
+  function hexToRgbColor(hex) {
+    const clean = normalizeHexColor(hex) || "#000000";
+    return {
+      r: parseInt(clean.slice(1, 3), 16),
+      g: parseInt(clean.slice(3, 5), 16),
+      b: parseInt(clean.slice(5, 7), 16)
+    };
+  }
+
+  function rgbToHexColor(r, g, b) {
+    const clamp = n => Math.max(0, Math.min(255, Math.round(n)));
+    return "#" + [clamp(r), clamp(g), clamp(b)]
+      .map(x => x.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  function mixHexColors(hexA, hexB, t) {
+    const a = hexToRgbColor(hexA);
+    const b = hexToRgbColor(hexB);
+    const ratio = Math.max(0, Math.min(1, t));
+    return rgbToHexColor(
+      a.r + (b.r - a.r) * ratio,
+      a.g + (b.g - a.g) * ratio,
+      a.b + (b.b - a.b) * ratio
+    );
+  }
+
+  function calcLuminance(hex) {
+    const { r, g, b } = hexToRgbColor(hex);
+    const toLin = c => {
+      const s = c / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+  }
+
+  function readThemeFromStorage() {
+    const savedDepth = Number(localStorage.getItem(PORTAL_THEME_KEYS.DARK_DEPTH));
+    return {
+      theme: localStorage.getItem(PORTAL_THEME_KEYS.THEME) || PORTAL_DEFAULT_THEME.theme,
+      darkDepth: Number.isFinite(savedDepth) && localStorage.getItem(PORTAL_THEME_KEYS.DARK_DEPTH) !== null
+        ? Math.max(0, Math.min(100, savedDepth))
+        : PORTAL_DEFAULT_THEME.darkDepth,
+      accent: normalizeHexColor(localStorage.getItem(PORTAL_THEME_KEYS.ACCENT)) || PORTAL_DEFAULT_THEME.accent,
+      bgColor: normalizeHexColor(localStorage.getItem(PORTAL_THEME_KEYS.BG_COLOR)) || PORTAL_DEFAULT_THEME.bgColor
+    };
+  }
+
+  let portalThemeState = readThemeFromStorage();
+  let themePopupOpen = false;
+
+  function applyPortalTheme(saveToStorage = true) {
+    const root = document.documentElement;
+    const isDark = portalThemeState.theme === "dark";
+    root.setAttribute("data-theme", portalThemeState.theme);
+
+    const iconEl = document.getElementById("themeIcon");
+    if (iconEl) iconEl.textContent = isDark ? "☀️" : "🌙";
+
+    const managedProps = [
+      "--bg-app", "--bg-main", "--bg-input", "--bg-surface", "--bg-surface-2", "--bg-surface-hover", "--bg-header",
+      "--text-primary", "--text-secondary", "--text-muted",
+      "--border", "--border-color", "--border-hover",
+      "--accent", "--accent-hover", "--accent-soft", "--accent-border"
+    ];
+    managedProps.forEach(p => root.style.removeProperty(p));
+
+    const depthRatio = portalThemeState.darkDepth / 100;
+    if (isDark) {
+      const defaultDarkApp = mixHexColors("#0f172a", "#020617", depthRatio);
+      const defaultDarkSurface = mixHexColors("#1e293b", "#0f172a", depthRatio);
+      const defaultDarkSurface2 = mixHexColors("#162032", "#0b1120", depthRatio);
+      const defaultDarkHover = mixHexColors("#334155", "#1e293b", depthRatio);
+      const defaultDarkBorder = mixHexColors("#334155", "#1e293b", depthRatio);
+
+      root.style.setProperty("--bg-app", defaultDarkApp);
+      root.style.setProperty("--bg-main", defaultDarkApp);
+      root.style.setProperty("--bg-input", defaultDarkApp);
+      root.style.setProperty("--bg-surface", defaultDarkSurface);
+      root.style.setProperty("--bg-surface-2", defaultDarkSurface2);
+      root.style.setProperty("--bg-surface-hover", defaultDarkHover);
+      root.style.setProperty("--border", defaultDarkBorder);
+      root.style.setProperty("--border-color", defaultDarkBorder);
+      root.style.setProperty("--bg-header", defaultDarkSurface);
+    }
+
+    let effectiveBg = isDark
+      ? mixHexColors("#0f172a", "#020617", depthRatio)
+      : "#f8fafc";
+
+    if (portalThemeState.bgColor && portalThemeState.bgColor !== "#0f172a") {
+      effectiveBg = portalThemeState.bgColor;
+      const isLightBg = calcLuminance(effectiveBg) > 0.25;
+
+      root.style.setProperty("--bg-app", effectiveBg);
+      root.style.setProperty("--bg-main", effectiveBg);
+      root.style.setProperty("--bg-input", effectiveBg);
+      root.style.setProperty("--bg-header", effectiveBg);
+
+      if (isLightBg) {
+        const surface = mixHexColors(effectiveBg, "#ffffff", 0.72);
+        const surface2 = mixHexColors(effectiveBg, "#0f172a", 0.055);
+        const border = mixHexColors(effectiveBg, "#0f172a", 0.13);
+        const borderHover = mixHexColors(effectiveBg, "#0f172a", 0.24);
+        root.style.setProperty("--bg-surface", surface);
+        root.style.setProperty("--bg-surface-2", surface2);
+        root.style.setProperty("--bg-surface-hover", border);
+        root.style.setProperty("--border", border);
+        root.style.setProperty("--border-color", border);
+        root.style.setProperty("--border-hover", borderHover);
+        root.style.setProperty("--text-primary", "#0f172a");
+        root.style.setProperty("--text-secondary", "#475569");
+        root.style.setProperty("--text-muted", "#64748b");
+      } else {
+        const surface = mixHexColors(effectiveBg, "#ffffff", 0.07);
+        const surface2 = mixHexColors(effectiveBg, "#ffffff", 0.04);
+        const border = mixHexColors(effectiveBg, "#ffffff", 0.16);
+        const borderHover = mixHexColors(effectiveBg, "#ffffff", 0.26);
+        root.style.setProperty("--bg-surface", surface);
+        root.style.setProperty("--bg-surface-2", surface2);
+        root.style.setProperty("--bg-surface-hover", border);
+        root.style.setProperty("--border", border);
+        root.style.setProperty("--border-color", border);
+        root.style.setProperty("--border-hover", borderHover);
+        root.style.setProperty("--text-primary", "#f8fafc");
+        root.style.setProperty("--text-secondary", "#94a3b8");
+        root.style.setProperty("--text-muted", "#64748b");
+      }
+    }
+
+    const effectiveAccent = portalThemeState.accent || (isDark ? "#3b82f6" : "#2563eb");
+    if (portalThemeState.accent) {
+      const rgbAcc = hexToRgbColor(effectiveAccent);
+      const hoverHex = mixHexColors(effectiveAccent, "#000000", 0.16);
+      root.style.setProperty("--accent", effectiveAccent);
+      root.style.setProperty("--accent-hover", hoverHex);
+      root.style.setProperty("--accent-soft", `rgba(${rgbAcc.r}, ${rgbAcc.g}, ${rgbAcc.b}, ${isDark ? 0.18 : 0.12})`);
+      root.style.setProperty("--accent-border", `rgba(${rgbAcc.r}, ${rgbAcc.g}, ${rgbAcc.b}, 0.35)`);
+    }
+
+    if (saveToStorage) {
+      localStorage.setItem(PORTAL_THEME_KEYS.THEME, portalThemeState.theme);
+      localStorage.setItem(PORTAL_THEME_KEYS.DARK_DEPTH, String(portalThemeState.darkDepth));
+      localStorage.setItem(PORTAL_THEME_KEYS.ACCENT, portalThemeState.accent || PORTAL_DEFAULT_THEME.accent);
+      localStorage.setItem(PORTAL_THEME_KEYS.BG_COLOR, portalThemeState.bgColor || PORTAL_DEFAULT_THEME.bgColor);
+    }
+
+    syncPortalThemeUI(effectiveAccent, effectiveBg);
+  }
+
+  function syncPortalThemeUI(currentAccent, currentBg) {
+    const isDark = portalThemeState.theme === "dark";
+    document.querySelectorAll(".mode-choice-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.themeMode === portalThemeState.theme);
+    });
+
+    const depthBlock = document.getElementById("darkIntensityBlock");
+    if (depthBlock) depthBlock.classList.toggle("disabled", !isDark);
+
+    const slider = document.getElementById("darkDepthSlider");
+    const depthVal = document.getElementById("darkDepthVal");
+    if (slider) slider.value = portalThemeState.darkDepth;
+    if (depthVal) depthVal.textContent = `${portalThemeState.darkDepth}%`;
+
+    const accPicker = document.getElementById("accentColorPicker");
+    const accHex = document.getElementById("accentHexInput");
+    const accLbl = document.getElementById("accentHexLabel");
+    if (accPicker) accPicker.value = currentAccent;
+    if (accHex) accHex.value = currentAccent;
+    if (accLbl) accLbl.textContent = currentAccent;
+
+    const bgPicker = document.getElementById("bgColorPicker");
+    const bgHex = document.getElementById("bgHexInput");
+    const bgLbl = document.getElementById("bgHexLabel");
+    if (bgPicker) bgPicker.value = currentBg;
+    if (bgHex) bgHex.value = currentBg;
+    if (bgLbl) bgLbl.textContent = currentBg;
+  }
+
+  function initSharedThemeControls() {
+    const tBtn = document.getElementById("themeBtn");
+    const tPopup = document.getElementById("themePopup");
+    const tAnchor = document.getElementById("themeAnchor");
+    if (!tBtn || !tPopup || !tAnchor) return;
+
+    function setPopup(open) {
+      themePopupOpen = typeof open === "boolean" ? open : !themePopupOpen;
+      tPopup.classList.toggle("open", themePopupOpen);
+      tBtn.setAttribute("aria-expanded", String(themePopupOpen));
+      tBtn.classList.toggle("active", themePopupOpen);
+    }
+
+    tBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setPopup();
+    });
+
+    document.getElementById("closeThemePopupBtn")?.addEventListener("click", () => setPopup(false));
+
+    document.addEventListener("click", (e) => {
+      if (themePopupOpen && !tAnchor.contains(e.target)) {
+        setPopup(false);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (lightbox.classList.contains("open")) closeLightbox();
+        if (themePopupOpen) setPopup(false);
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "d") {
+        e.preventDefault();
+        portalThemeState.theme = portalThemeState.theme === "dark" ? "light" : "dark";
+        portalThemeState.bgColor = portalThemeState.theme === "dark"
+          ? mixHexColors("#0f172a", "#020617", portalThemeState.darkDepth / 100)
+          : "#f8fafc";
+        applyPortalTheme(true);
+      }
+    });
+
+    document.querySelectorAll(".mode-choice-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        portalThemeState.theme = btn.dataset.themeMode;
+        if (portalThemeState.theme === "light" && calcLuminance(portalThemeState.bgColor) <= 0.25) {
+          portalThemeState.bgColor = "#f8fafc";
+        } else if (portalThemeState.theme === "dark" && calcLuminance(portalThemeState.bgColor) > 0.25) {
+          portalThemeState.bgColor = mixHexColors("#0f172a", "#020617", portalThemeState.darkDepth / 100);
+        }
+        applyPortalTheme(true);
+      });
+    });
+
+    document.getElementById("darkDepthSlider")?.addEventListener("input", (e) => {
+      portalThemeState.darkDepth = Number(e.target.value);
+      portalThemeState.bgColor = mixHexColors("#0f172a", "#020617", portalThemeState.darkDepth / 100);
+      applyPortalTheme(true);
+    });
+
+    document.getElementById("accentColorPicker")?.addEventListener("input", (e) => {
+      const norm = normalizeHexColor(e.target.value);
+      if (norm) { portalThemeState.accent = norm; applyPortalTheme(true); }
+    });
+
+    document.getElementById("accentHexInput")?.addEventListener("input", (e) => {
+      const norm = normalizeHexColor(e.target.value);
+      if (norm) { portalThemeState.accent = norm; applyPortalTheme(true); }
+    });
+
+    document.getElementById("accentPresets")?.addEventListener("click", (e) => {
+      const dot = e.target.closest(".preset-dot");
+      if (!dot) return;
+      const norm = normalizeHexColor(dot.dataset.accent);
+      if (norm) { portalThemeState.accent = norm; applyPortalTheme(true); }
+    });
+
+    document.getElementById("bgColorPicker")?.addEventListener("input", (e) => {
+      const norm = normalizeHexColor(e.target.value);
+      if (norm) {
+        portalThemeState.bgColor = norm;
+        portalThemeState.theme = calcLuminance(norm) > 0.25 ? "light" : "dark";
+        applyPortalTheme(true);
+      }
+    });
+
+    document.getElementById("bgHexInput")?.addEventListener("input", (e) => {
+      const norm = normalizeHexColor(e.target.value);
+      if (norm) {
+        portalThemeState.bgColor = norm;
+        portalThemeState.theme = calcLuminance(norm) > 0.25 ? "light" : "dark";
+        applyPortalTheme(true);
+      }
+    });
+
+    document.getElementById("bgPresets")?.addEventListener("click", (e) => {
+      const dot = e.target.closest(".preset-dot");
+      if (!dot) return;
+      const norm = normalizeHexColor(dot.dataset.bg);
+      if (norm) {
+        portalThemeState.bgColor = norm;
+        portalThemeState.theme = calcLuminance(norm) > 0.25 ? "light" : "dark";
+        applyPortalTheme(true);
+      }
+    });
+
+    document.getElementById("resetThemeBtn")?.addEventListener("click", () => {
+      portalThemeState = { ...PORTAL_DEFAULT_THEME };
+      applyPortalTheme(true);
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (Object.values(PORTAL_THEME_KEYS).includes(e.key)) {
+        portalThemeState = readThemeFromStorage();
+        applyPortalTheme(false);
+      }
+    });
+
+    applyPortalTheme(false);
+  }
+
+  initSharedThemeControls();
+</script>
+</body>
+</html>
