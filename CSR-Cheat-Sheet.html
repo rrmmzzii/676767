@@ -1165,6 +1165,9 @@
                     <button class="icon-btn success" id="saveHtmlBtn" title="Download an updated HTML file with your current changes">
                         <span>💾</span> <span id="saveHtmlLabel">Save HTML</span>
                     </button>
+                    <button class="icon-btn" id="ghSyncBtn" title="Configure GitHub repo sync token &amp; branch">
+                        <span>🔑</span> <span id="ghSyncLabel">GitHub Sync</span>
+                    </button>
                 </div>
 
                 <div class="theme-anchor" id="themeAnchor">
@@ -1402,6 +1405,48 @@
                 <button type="button" class="text-link-btn" id="cancelImportBtn" style="text-align:center; padding:6px;">
                     Cancel
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GitHub Live Sync Modal -->
+    <div class="modal-backdrop" id="ghSyncModal" role="dialog" aria-modal="true">
+        <div class="modal-card" style="max-width: 520px;">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span style="font-size: 20px;">🔑</span>
+                    <h2 style="font-size: 17px;">GitHub Live Sync</h2>
+                </div>
+                <button class="icon-btn" id="closeGhModalBtn">✕</button>
+            </div>
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label class="form-label" for="ghRepoInput">Repository (owner/repo)</label>
+                    <input type="text" id="ghRepoInput" class="form-input" value="rrmmzzii/676767">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="ghBranchInput">Branch</label>
+                    <input type="text" id="ghBranchInput" class="form-input" value="main">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="ghDefaultFileInput">Default Sogou File</label>
+                    <input type="text" id="ghDefaultFileInput" class="form-input" value="izmr sogou.txt">
+                </div>
+                <div class="form-group full">
+                    <label class="form-label" for="ghTokenInput">Fine-Grained PAT (stored locally only)</label>
+                    <input type="password" id="ghTokenInput" class="form-input" placeholder="github_pat_...">
+                </div>
+                <div class="form-group full" style="flex-direction:row; align-items:center; gap:8px;">
+                    <input type="checkbox" id="ghMirrorSogouCheck" checked>
+                    <label for="ghMirrorSogouCheck" class="form-label" style="margin:0;">Also commit <code>edited-sogou.txt</code> on save</label>
+                </div>
+                <div class="form-group full modal-footer">
+                    <button type="button" class="icon-btn" id="ghClearTokenBtn">Clear Token</button>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="icon-btn" id="ghPullNowBtn">⬇️ Pull Latest</button>
+                        <button type="button" class="icon-btn primary" id="ghSaveConfigBtn">Save Settings</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -4286,7 +4331,7 @@
                 const trimmed = line.trim();
                 if (trimmed.startsWith(";")) continue;
 
-                const match = line.match(/^([^=\s;]+,\d+)=(.*)$/);
+                const match = line.match(/^([^=\s;]+,\s*\d+)=(.*)$/);
                 if (match) {
                     flushCurrent();
                     current = {
@@ -5123,7 +5168,193 @@
             }
         });
 
+
+        const GH_KEYS = {
+            REPO: "csr_gh_repo",
+            BRANCH: "csr_gh_branch",
+            DEFAULT_FILE: "csr_gh_default_file",
+            TOKEN: "csr_gh_token",
+            MIRROR_SOGOU: "csr_gh_mirror_sogou"
+        };
+
+        const ghConfig = {
+            repo: localStorage.getItem(GH_KEYS.REPO) || "rrmmzzii/676767",
+            branch: localStorage.getItem(GH_KEYS.BRANCH) || "main",
+            defaultFile: localStorage.getItem(GH_KEYS.DEFAULT_FILE) || "izmr sogou.txt",
+            token: localStorage.getItem(GH_KEYS.TOKEN) || "",
+            mirrorSogou: localStorage.getItem(GH_KEYS.MIRROR_SOGOU) !== "false"
+        };
+
+        function encodeBase64Utf8(str) {
+            const bytes = new TextEncoder().encode(str);
+            let bin = "";
+            for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+            return btoa(bin);
+        }
+
+        async function ghGetFileSha(path) {
+            const apiPath = path.split("/").map(encodeURIComponent).join("/");
+            const url = `https://api.github.com/repos/${ghConfig.repo}/contents/${apiPath}?ref=${encodeURIComponent(ghConfig.branch)}`;
+            const headers = { Accept: "application/vnd.github+json" };
+            if (ghConfig.token) headers.Authorization = `Bearer ${ghConfig.token}`;
+            const res = await fetch(url, { headers });
+            if (!res.ok) return null;
+            const data = await res.json();
+            return data.sha || null;
+        }
+
+        async function ghPutFile(path, content, message) {
+            const apiPath = path.split("/").map(encodeURIComponent).join("/");
+            const url = `https://api.github.com/repos/${ghConfig.repo}/contents/${apiPath}`;
+            const sha = await ghGetFileSha(path);
+            const body = { message, content: encodeBase64Utf8(content), branch: ghConfig.branch };
+            if (sha) body.sha = sha;
+
+            const res = await fetch(url, {
+                method: "PUT",
+                headers: {
+                    Authorization: `Bearer ${ghConfig.token}`,
+                    "Content-Type": "application/json",
+                    Accept: "application/vnd.github+json"
+                },
+                body: JSON.stringify(body)
+            });
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                throw new Error(err.message || `GitHub API ${res.status}`);
+            }
+        }
+
+        function buildSogouExportString() {
+            const entries = [];
+            cheatSheetData.forEach(sec => {
+                sec.items.forEach(item => {
+                    const code = (item.code || "").trim();
+                    const phrase = (item.pt || "").replace(/\r\n/g, "\n");
+                    if (!code || !phrase.trim()) return;
+                    entries.push(phrase.includes("\n") ? `${code}=\n${phrase}` : `${code}=${phrase}`);
+                });
+            });
+            return `${SOGOU_HEADER}\n\n${entries.join("\n")}\n`;
+        }
+
+        async function saveToGitHubOrDownload() {
+            if (!ghConfig.token) {
+                saveHtmlFile();
+                return;
+            }
+            try {
+                showToast("Syncing to GitHub...");
+                await ghPutFile("data/cheat-sheet.json", JSON.stringify(cheatSheetData, null, 2), "Update CSR cheat sheet data");
+                if (ghConfig.mirrorSogou) {
+                    await ghPutFile("edited-sogou.txt", buildSogouExportString(), "Update edited-sogou.txt");
+                }
+                markUnsaved(false);
+                showToast("Committed to GitHub! Pages will update shortly.");
+            } catch (err) {
+                showToast(`GitHub sync failed: ${err.message}`);
+            }
+        }
+
+        async function loadRemoteCheatSheetIfPresent() {
+            try {
+                const res = await fetch(`./data/cheat-sheet.json?v=${Date.now()}`, { cache: "no-store" });
+                if (!res.ok) return;
+                const remoteData = await res.json();
+                if (Array.isArray(remoteData) && remoteData.length > 0) {
+                    cheatSheetData = remoteData;
+                }
+            } catch (_) {
+                // Keep embedded INITIAL_CHEAT_SHEET_DATA when offline or file not yet created
+            }
+        }
+
+        async function resetFromSogouDefault() {
+            const fileName = ghConfig.defaultFile || "izmr sogou.txt";
+            const res = await fetch(`./${encodeURIComponent(fileName)}?v=${Date.now()}`, { cache: "no-store" });
+            if (!res.ok) throw new Error(`Could not fetch ${fileName}`);
+            const parsed = parseSogouTxt(await res.text());
+            if (!parsed.length) throw new Error("No entries parsed from default Sogou file");
+
+            pendingSogouImport = { fileName, entries: parsed };
+            applySogouImport("replace");
+            showToast(`Reset to ${fileName} (${parsed.length} spiels)`);
+        }
+
+        function updateGhSyncBadge() {
+            const label = document.getElementById("ghSyncLabel");
+            if (label) label.textContent = ghConfig.token ? "GitHub: Ready" : "GitHub Sync";
+        }
+
+        document.getElementById("saveHtmlBtn").removeEventListener("click", saveHtmlFile);
+        document.getElementById("saveHtmlBtn").addEventListener("click", saveToGitHubOrDownload);
+
+        document.getElementById("resetDefaultBtn").onclick = async () => {
+            const useSogou = confirm(
+                `OK = Reset to "${ghConfig.defaultFile}" from your repo.\nCancel = Restore embedded HTML snapshot instead.`
+            );
+            if (useSogou) {
+                try {
+                    await resetFromSogouDefault();
+                } catch (err) {
+                    showToast(err.message);
+                }
+            } else {
+                cheatSheetData = JSON.parse(JSON.stringify(INITIAL_CHEAT_SHEET_DATA));
+                markUnsaved(false);
+                render();
+                showToast("Restored original HTML spiels");
+            }
+        };
+
+        const ghModal = document.getElementById("ghSyncModal");
+        document.getElementById("ghSyncBtn").addEventListener("click", () => {
+            document.getElementById("ghRepoInput").value = ghConfig.repo;
+            document.getElementById("ghBranchInput").value = ghConfig.branch;
+            document.getElementById("ghDefaultFileInput").value = ghConfig.defaultFile;
+            document.getElementById("ghTokenInput").value = ghConfig.token;
+            document.getElementById("ghMirrorSogouCheck").checked = ghConfig.mirrorSogou;
+            ghModal.classList.add("open");
+        });
+        document.getElementById("closeGhModalBtn").addEventListener("click", () => ghModal.classList.remove("open"));
+        ghModal.addEventListener("click", (e) => {
+            if (e.target.id === "ghSyncModal") ghModal.classList.remove("open");
+        });
+        document.getElementById("ghClearTokenBtn").addEventListener("click", () => {
+            ghConfig.token = "";
+            localStorage.removeItem(GH_KEYS.TOKEN);
+            document.getElementById("ghTokenInput").value = "";
+            updateGhSyncBadge();
+            showToast("Cleared local GitHub token");
+        });
+        document.getElementById("ghSaveConfigBtn").addEventListener("click", () => {
+            ghConfig.repo = document.getElementById("ghRepoInput").value.trim() || "rrmmzzii/676767";
+            ghConfig.branch = document.getElementById("ghBranchInput").value.trim() || "main";
+            ghConfig.defaultFile = document.getElementById("ghDefaultFileInput").value.trim() || "izmr sogou.txt";
+            ghConfig.token = document.getElementById("ghTokenInput").value.trim();
+            ghConfig.mirrorSogou = document.getElementById("ghMirrorSogouCheck").checked;
+
+            localStorage.setItem(GH_KEYS.REPO, ghConfig.repo);
+            localStorage.setItem(GH_KEYS.BRANCH, ghConfig.branch);
+            localStorage.setItem(GH_KEYS.DEFAULT_FILE, ghConfig.defaultFile);
+            localStorage.setItem(GH_KEYS.MIRROR_SOGOU, String(ghConfig.mirrorSogou));
+            if (ghConfig.token) localStorage.setItem(GH_KEYS.TOKEN, ghConfig.token);
+            else localStorage.removeItem(GH_KEYS.TOKEN);
+
+            updateGhSyncBadge();
+            ghModal.classList.remove("open");
+            showToast("Saved GitHub sync settings");
+        });
+        document.getElementById("ghPullNowBtn").addEventListener("click", async () => {
+            await loadRemoteCheatSheetIfPresent();
+            render();
+            ghModal.classList.remove("open");
+            showToast("Pulled latest data/cheat-sheet.json");
+        });
+
+        updateGhSyncBadge();
         init();
+        loadRemoteCheatSheetIfPresent().then(render);
     </script>
 </body>
 </html>
