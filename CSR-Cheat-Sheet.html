@@ -5356,5 +5356,56 @@
         init();
         loadRemoteCheatSheetIfPresent().then(render);
     </script>
+
+<script>
+// Auto-injected 3-tier startup loader: localStorage draft -> ./data/cheat-sheet.json -> ./izmr sogou.txt -> INITIAL_CHEAT_SHEET_DATA
+(function() {
+  async function initCheatSheetData() {
+    try {
+      if (typeof loadLocalDraftIfPresent === "function") {
+        const localDraft = loadLocalDraftIfPresent();
+        if (localDraft && Array.isArray(localDraft.items) && localDraft.items.length) {
+          if (typeof cheatSheetData !== "undefined") cheatSheetData = localDraft.items;
+          if (typeof renderAll === "function") renderAll();
+          return;
+        }
+      }
+    } catch (_) {}
+
+    try {
+      const jsonRes = await fetch(`./data/cheat-sheet.json?t=${Date.now()}`, { cache: "no-store" });
+      if (jsonRes.ok) {
+        const jsonData = await jsonRes.json();
+        const items = Array.isArray(jsonData) ? jsonData : jsonData.items;
+        if (Array.isArray(items) && items.length) {
+          if (typeof cheatSheetData !== "undefined") cheatSheetData = items;
+          if (typeof renderAll === "function") renderAll();
+          return;
+        }
+      }
+    } catch (_) {}
+
+    try {
+      const fileName = (typeof ghConfig !== "undefined" && ghConfig.defaultFile) || "izmr sogou.txt";
+      const txtRes = await fetch(`./${encodeURIComponent(fileName)}?t=${Date.now()}`, { cache: "no-store" });
+      if (txtRes.ok) {
+        const rawText = await txtRes.text();
+        if (typeof parseSogouTxt === "function" && typeof mapParsedSogouToSections === "function") {
+          const parsed = parseSogouTxt(rawText);
+          if (typeof cheatSheetData !== "undefined") cheatSheetData = mapParsedSogouToSections(parsed);
+          if (typeof renderAll === "function") renderAll();
+          return;
+        }
+      }
+    } catch (_) {}
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initCheatSheetData);
+  } else {
+    initCheatSheetData();
+  }
+})();
+</script>
+
 </body>
 </html>
