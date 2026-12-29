@@ -776,22 +776,22 @@
       </a>
     </div>
 
-    <div class="stats-row">
+    <div class="stats-row" id="csr-stats">
       <div class="stat-box">
         <div class="label">Total Restricted Games</div>
-        <div class="value">105</div>
+        <div class="value" data-stat="total">105</div>
       </div>
       <div class="stat-box">
         <div class="label">Providers</div>
-        <div class="value">20</div>
+        <div class="value" data-stat="providers">20</div>
       </div>
       <div class="stat-box">
         <div class="label">Game Types Covered</div>
-        <div class="value">6</div>
+        <div class="value" data-stat="types">6</div>
       </div>
       <div class="stat-box">
         <div class="label">Violation Tags Tracked</div>
-        <div class="value">4</div>
+        <div class="value" data-stat="tags">4</div>
       </div>
     </div>
   </main>
@@ -809,6 +809,81 @@
   document.addEventListener('click', () => {
     navDropdown.classList.remove('open');
   });
+
+
+  // Dynamically sync stats from game-list.txt
+  (async function syncHomeStats() {
+    const knownTypes = new Set([
+      "Blockchain Games",
+      "Cards",
+      "Fishing",
+      "Live",
+      "Slot",
+      "Sports"
+    ]);
+
+    try {
+      const res = await fetch("./game-list.txt", { cache: "no-store" });
+      if (!res.ok) return;
+
+      const lines = (await res.text())
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      const providers = new Set();
+      const types = new Set();
+      const tags = new Set();
+
+      for (const line of lines) {
+        // Extract tags inside trailing (...)
+        const tagMatch = line.match(/\(([^)]+)\)\s*$/);
+        if (tagMatch) {
+          tagMatch[1]
+            .split(",")
+            .map(t => t.trim())
+            .filter(Boolean)
+            .forEach(t => tags.add(t));
+        }
+
+        const head = line.replace(/\s*\([^)]+\)\s*$/, "").trim();
+
+        // Match longest known game type prefix first
+        let matchedType = "";
+        for (const t of [...knownTypes].sort((a, b) => b.length - a.length)) {
+          if (head.startsWith(t + " ")) {
+            matchedType = t;
+            break;
+          }
+        }
+
+        if (matchedType) {
+          types.add(matchedType);
+          const rest = head.slice(matchedType.length).trim().split(/\s+/);
+          if (rest[0]) {
+            const twoWord = rest.slice(0, 2).join(" ");
+            if (twoWord === "Dragoon Soft" || twoWord === "King Midas") {
+              providers.add(twoWord);
+            } else {
+              providers.add(rest[0]);
+            }
+          }
+        }
+      }
+
+      const setVal = (key, val) => {
+        const el = document.querySelector(`#csr-stats [data-stat="${key}"]`);
+        if (el && val > 0) el.textContent = String(val);
+      };
+
+      setVal("total", lines.length);
+      setVal("providers", providers.size);
+      setVal("types", types.size);
+      setVal("tags", tags.size);
+    } catch {
+      // Keep static fallback values (e.g., under file:// CORS restrictions)
+    }
+  })();
 
 
   // Cross-Page Theme Synchronization via localStorage + storage event
